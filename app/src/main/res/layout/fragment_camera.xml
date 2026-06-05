@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ * Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".CameraFragment">
+
+    <!-- Camera preview -->
+    <TextureView
+        android:id="@+id/surface"
+        android:layout_centerInParent="true"
+        android:layout_width="400dp"
+        android:layout_height="500dp" />
+
+    <!-- Skeleton overlay (sits exactly on top of TextureView) -->
+    <com.qc.posedetectionYoloNAS.FragmentRender
+        android:id="@+id/fragmentRender"
+        android:layout_centerInParent="true"
+        android:layout_width="400dp"
+        android:layout_height="500dp" />
+
+    <!-- ═══════════════════════════════════════════════
+         TOP BAR  — exercise name + rep counter + form status
+         ═══════════════════════════════════════════════ -->
+
+    <!-- Exercise name badge (top-left) -->
+    <TextView
+        android:id="@+id/tvExerciseName"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:background="#CC000000"
+        android:gravity="center"
+        android:paddingHorizontal="12dp"
+        android:text="Bicep Curl"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Rep counter badge (top-center) -->
+    <TextView
+        android:id="@+id/tvRepCounter"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_centerHorizontal="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/rep_counter_bg"
+        android:gravity="center"
+        android:text="0"
+        android:textColor="#FFFFFF"
+        android:textSize="32sp"
+        android:textStyle="bold" />
+
+    <!-- Form status widget (top-right) -->
+    <com.qc.posedetectionYoloNAS.FormStatusView
+        android:id="@+id/formStatusView"
+        android:layout_width="130dp"
+        android:layout_height="36dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginEnd="8dp"
+        android:layout_marginTop="8dp" />
+
+    <!-- ═══════════════════════════════════════════════
+         BOTTOM BAR  — HUD + exercise selector button
+         ═══════════════════════════════════════════════ -->
+
+    <!-- Performance HUD (bottom overlay) -->
+    <com.qc.posedetectionYoloNAS.HudView
+        android:id="@+id/hudView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_marginBottom="56dp"
+        android:layout_marginHorizontal="8dp" />
+
+    <!-- Exercise selector button (bottom-center) -->
+    <Button
+        android:id="@+id/btnSelectExercise"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="4dp"
+        android:text="Select Exercise"
+        android:textSize="14sp"
+        android:backgroundTint="#FF6200EE" />
+
+</RelativeLayout>

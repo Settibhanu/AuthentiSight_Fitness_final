@@ -1,0 +1,19 @@
+                        -HD:\VisionSolution4-PoseEstimation\sdk\libcxx_helper
+-DCMAKE_SYSTEM_NAME=Android
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+-DCMAKE_SYSTEM_VERSION=21
+-DANDROID_PLATFORM=android-21
+-DANDROID_ABI=x86
+-DCMAKE_ANDROID_ARCH_ABI=x86
+-DANDROID_NDK=D:\andriodsdk\ndk\26.1.10909125
+-DCMAKE_ANDROID_NDK=D:\andriodsdk\ndk\26.1.10909125
+-DCMAKE_TOOLCHAIN_FILE=D:\andriodsdk\ndk\26.1.10909125\build\cmake\android.toolchain.cmake
+-DCMAKE_MAKE_PROGRAM=D:\andriodsdk\cmake\3.22.1\bin\ninja.exe
+-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=D:\VisionSolution4-PoseEstimation\sdk\build\intermediates\cxx\Debug\48653x3t\obj\x86
+-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=D:\VisionSolution4-PoseEstimation\sdk\build\intermediates\cxx\Debug\48653x3t\obj\x86
+-DCMAKE_BUILD_TYPE=Debug
+-BD:\VisionSolution4-PoseEstimation\sdk\.cxx\Debug\48653x3t\x86
+-GNinja
+-DANDROID_STL=c++_shared
+                        Build command args: []
+                        Version: 2

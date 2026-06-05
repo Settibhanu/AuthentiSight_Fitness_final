@@ -1,0 +1,14 @@
+<resources>
+<string name="app_name">AI Fitness Coach</string>
+<string name="toast_camera_permission">Camera permission is required for this app</string>
+<string name="request_permission">This app needs camera permission</string>
+<string name="camera_error">This device doesn\'t support Camera2 API.</string>
+<string name="select_exercise">Select Exercise</string>
+<string name="auto_detect">Auto-detect</string>
+<string name="session_summary">Session Summary</string>
+<string name="back_to_camera">Back to Camera</string>
+<string name="rep_timeline">Rep Timeline</string>
+<string name="good_form">✓ Good Form</string>
+<string name="warning_form">⚠ Check Form</string>
+<string name="error_form">✗ Fix Form</string>
+</resources>
