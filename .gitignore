@@ -1,2 +1,37 @@
+# Android / Gradle outputs
+.gradle/
+**/build/
+**/.cxx/
+.kotlin/
+local.properties
+captures/
+externalNativeBuild/
+
+# IDE settings
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Generated build artifacts
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.keystore
+*.jks
+*.log
+
+# OS clutter
+.DS_Store
+Thumbs.db
+
+# Generated model / data folders
 VisionSolution4-PoseEstimation/
 Generate_models/HRNet-Human-Pose-Estimation/
+Generate_models/output/
+Generate_models/rawHRNET/
+Generate_models/rawYoloNAS/
+Generate_models/val2017/

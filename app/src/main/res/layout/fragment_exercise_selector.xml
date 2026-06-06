@@ -2,36 +2,42 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="#0F1117"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="16dp">
 
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Select Exercise"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="12dp" />
+        android:layout_marginBottom="10dp"
+        android:text="Select exercise"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
-    <!-- Auto-detect option -->
     <TextView
         android:id="@+id/tvAutoDetect"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="48dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/card_dark"
         android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:text="🤖  Auto-detect"
-        android:textSize="16sp"
-        android:background="?attr/selectableItemBackground"
-        android:layout_marginBottom="4dp" />
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:text="Auto-detect"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#DDDDDD"
-        android:layout_marginBottom="4dp" />
+        android:layout_marginBottom="4dp"
+        android:background="#14FFFFFF" />
 
-    <!-- Exercise list -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerExercises"
         android:layout_width="match_parent"

@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 
 object WorkoutSessionStore {
 
-    fun interface SessionSaveCallback {
+    interface SessionSaveCallback {
         fun onSaved(sessionId: Int)
 
         fun onError(error: Throwable)

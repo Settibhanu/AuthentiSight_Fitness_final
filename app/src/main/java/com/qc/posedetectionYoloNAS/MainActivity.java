@@ -28,6 +28,7 @@ import android.view.WindowManager;
 import android.widget.RadioGroup;
 
 import org.opencv.android.OpenCVLoader;
+import com.qc.posedetectionYoloNAS.SoundPlayer;
 
 /**
  * MainActivity class helps choose runtime from UI through main_activity.xml
@@ -53,18 +54,22 @@ public class MainActivity extends AppCompatActivity {
             public void onCheckedChanged(RadioGroup group, int checkedId) {
                 if (checkedId == R.id.CPU) {
                         runtime_var = 'C';
+                        SoundPlayer.playBeep();
                         overToCamera(runtime_var);
                         System.out.println("CPU instance running");
                     } else if (checkedId == R.id.GPU) {
                         runtime_var = 'G';
+                        SoundPlayer.playBeep();
                         overToCamera(runtime_var);
                         System.out.println("GPU instance running");
                     } else if (checkedId == R.id.DSP) {
                         runtime_var = 'D';
+                        SoundPlayer.playBeep();
                         overToCamera(runtime_var);
                         System.out.println("DSP instance running");
                     } else {
                         runtime_var = 'N';
+                        SoundPlayer.playBeep();
                         overToCamera(runtime_var);
                         System.out.println("Do Nothing");
                     }

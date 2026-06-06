@@ -7,7 +7,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.qc.posedetectionYoloNAS"
+        applicationId "com.qc.posedetectionYoloNAS.v2"
         minSdk 24
         targetSdk 34
         versionCode 1

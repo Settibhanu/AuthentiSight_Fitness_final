@@ -3,4 +3,9 @@
     <color name="colorPrimary">#008577</color>
     <color name="colorPrimaryDark">#00574B</color>
     <color name="colorAccent">#D81B60</color>
+    <color name="coach_bg">#0F1117</color>
+    <color name="coach_teal">#1D9E75</color>
+    <color name="coach_good">#22C55E</color>
+    <color name="coach_warning">#F59E0B</color>
+    <color name="coach_error">#EF4444</color>
 </resources>

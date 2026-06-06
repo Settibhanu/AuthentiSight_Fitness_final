@@ -76,6 +76,7 @@ import java.nio.ByteBuffer;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
@@ -97,8 +98,15 @@ public class CameraFragment extends Fragment
     private FormStatusView  mFormStatusView;
     private TextView        mRepCounterBadge;
     private TextView        mExerciseBadge;
+    private TextView        mRuntimePill;
+    private TextView        mValidRepsValue;
+    private TextView        mPeakAngleValue;
+    private TextView        mFormAlertsValue;
     private RepCounterEngine mRepCounter;
-    private ExerciseType    mActiveExercise = ExerciseType.BICEP_CURL;
+    private ExerciseType    mActiveExercise = ExerciseType.REST;
+    private ExerciseType    mTrackedExercise = ExerciseType.REST;
+    private float           mPeakAngle = 0.0f;
+    private int             mFormAlertCount = 0;
 
     /** Reusable FrameResult buffer — allocated once, reused every frame. */
     private final float[] mFrameResult = new float[6];
@@ -467,17 +475,28 @@ public class CameraFragment extends Fragment
         mFormStatusView  = view.findViewById(R.id.formStatusView);
         mRepCounterBadge = view.findViewById(R.id.tvRepCounter);
         mExerciseBadge   = view.findViewById(R.id.tvExerciseName);
+        mRuntimePill     = view.findViewById(R.id.runtimePill);
+        mValidRepsValue  = view.findViewById(R.id.tvValidRepsValue);
+        mPeakAngleValue  = view.findViewById(R.id.tvPeakAngleValue);
+        mFormAlertsValue = view.findViewById(R.id.tvFormAlertsValue);
 
         // Default exercise + reset rep counter
-        mRepCounter = new RepCounterEngine(mActiveExercise);
+        mRepCounter = new RepCounterEngine(mTrackedExercise);
+        if (mRuntimePill != null) {
+            mRuntimePill.setText(runtimeLabelFromChar(runtime_var) + " · V79");
+        }
 
         // Exercise selector button
         view.findViewById(R.id.btnSelectExercise).setOnClickListener(v -> {
             ExerciseSelectorFragment.newInstance((OnExerciseSelectedListener) exercise -> {
                 mActiveExercise = exercise;
+                mTrackedExercise = exercise;
+                mPeakAngle = 0.0f;
+                mFormAlertCount = 0;
                 mRepCounter.reset(exercise);
                 if (mFormStatusView != null) mFormStatusView.reset();
-                updateExerciseBadge();
+                updateExerciseBadge(exercise);
+                updateMetricCards(0, 0.0f, 0);
                 // Tell C++ the active exercise (REST = auto-detect: pass -1; else pass class index)
                 if (mSnpeHelper != null) {
                     int classIdx = (exercise == ExerciseType.REST) ? -1 : exercise.getClassIndex();
@@ -486,18 +505,51 @@ public class CameraFragment extends Fragment
             }).show(getChildFragmentManager(), "exercise_selector");
         });
 
-        updateExerciseBadge();
+        updateExerciseBadge(mActiveExercise);
     }
 
-    private void updateExerciseBadge() {
+    private void updateExerciseBadge(ExerciseType exercise) {
         if (mExerciseBadge != null) {
             mExerciseBadge.post(() ->
-                mExerciseBadge.setText(mActiveExercise.getDisplayName())
+                mExerciseBadge.setText(exercise.getDisplayName())
             );
         }
         if (mRepCounterBadge != null) {
             mRepCounterBadge.post(() -> mRepCounterBadge.setText("0"));
         }
+    }
+
+    private void updateDisplayedExercise(ExerciseType exercise) {
+        if (mExerciseBadge != null) {
+            mExerciseBadge.post(() -> mExerciseBadge.setText(exercise.getDisplayName()));
+        }
+    }
+
+    private void updateMetricCards(int reps, float peakAngle, int alerts) {
+        if (mValidRepsValue != null) {
+            mValidRepsValue.post(() -> mValidRepsValue.setText(String.valueOf(reps)));
+        }
+        if (mPeakAngleValue != null) {
+            mPeakAngleValue.post(() ->
+                    mPeakAngleValue.setText(String.format(Locale.US, "%.0f deg", peakAngle)));
+        }
+        if (mFormAlertsValue != null) {
+            mFormAlertsValue.post(() -> {
+                mFormAlertsValue.setText(String.valueOf(alerts));
+                mFormAlertsValue.setTextColor(alerts == 0
+                        ? android.graphics.Color.parseColor("#22C55E")
+                        : android.graphics.Color.parseColor("#F59E0B"));
+            });
+        }
+    }
+
+    private ExerciseType exerciseFromClassIndex(int classIndex) {
+        for (ExerciseType exercise : ExerciseType.values()) {
+            if (exercise.getClassIndex() == classIndex) {
+                return exercise;
+            }
+        }
+        return ExerciseType.REST;
     }
 
     @Override
@@ -511,10 +563,14 @@ public class CameraFragment extends Fragment
             if (mRepCounter != null) {
                 mRepCounter.reset(mActiveExercise);
             }
+            mTrackedExercise = mActiveExercise;
+            mPeakAngle = 0.0f;
+            mFormAlertCount = 0;
             if (mFormStatusView != null) {
                 mFormStatusView.reset();
             }
-            updateExerciseBadge();
+            updateExerciseBadge(mActiveExercise);
+            updateMetricCards(0, 0.0f, 0);
         }
 
         // When the screen is turned off and turned back on, the SurfaceTexture is already
@@ -1122,84 +1178,52 @@ public class CameraFragment extends Fragment
                     float jointAngle     = mFrameResult[1];
                     boolean formViolation= mFrameResult[2] > 0.5f;
                     long  timestamp      = System.currentTimeMillis();
+                    ExerciseType frameExercise = exerciseFromClassIndex(exerciseClass);
 
                     if (mFragmentRender != null) {
                         mFragmentRender.setFormViolation(formViolation);
                     }
 
+                    if (mActiveExercise == ExerciseType.REST) {
+                        updateDisplayedExercise(frameExercise);
+                        if (frameExercise != mTrackedExercise) {
+                            mTrackedExercise = frameExercise;
+                            mPeakAngle = 0.0f;
+                            mFormAlertCount = 0;
+                            if (mRepCounter != null) {
+                                mRepCounter.reset(frameExercise);
+                            }
+                            if (mFormStatusView != null) {
+                                mFormStatusView.reset();
+                            }
+                        }
+                    } else {
+                        frameExercise = mActiveExercise;
+                        if (mTrackedExercise != mActiveExercise) {
+                            mTrackedExercise = mActiveExercise;
+                            if (mRepCounter != null) {
+                                mRepCounter.reset(mActiveExercise);
+                            }
+                        }
+                    }
+
                     // Update rep counter on background thread — never block camera thread
                     if (mRepCounter != null) {
-                        mRepCounter.processAngle(jointAngle, formViolation, timestamp);
+                        if (frameExercise != ExerciseType.REST) {
+                            mRepCounter.processAngle(jointAngle, formViolation, timestamp);
+                        }
                         final int reps = mRepCounter.getRepCount();
                         if (mRepCounterBadge != null) {
                             mRepCounterBadge.post(() ->
                                 mRepCounterBadge.setText(String.valueOf(reps))
                             );
                         }
+                        mPeakAngle = Math.max(mPeakAngle, jointAngle);
+                        if (formViolation) {
+                            mFormAlertCount++;
+                        }
+                        updateMetricCards(reps, mPeakAngle, mFormAlertCount);
                     }
-
-                        private void persistSessionIfNeeded() {
-                            if (mSessionSaveRequested || getContext() == null) {
-                                return;
-                            }
-
-                            if (getActivity() != null && getActivity().isChangingConfigurations()) {
-                                return;
-                            }
-
-                            final long startTimestamp = mSessionStartTimestamp > 0L
-                                    ? mSessionStartTimestamp
-                                    : System.currentTimeMillis();
-                            final long endTimestamp = System.currentTimeMillis();
-                            final ArrayList<RepRecord> repHistory = mRepCounter != null
-                                    ? new ArrayList<>(mRepCounter.getRepHistory())
-                                    : new ArrayList<>();
-                            final String exerciseType = mActiveExercise.getDisplayName();
-                            final String runtimeLabel = runtimeLabelFromChar(runtime_var);
-
-                            mSessionSaveRequested = true;
-
-                            WorkoutSessionStore.saveSessionAsync(
-                                    getContext(),
-                                    startTimestamp,
-                                    endTimestamp,
-                                    exerciseType,
-                                    runtimeLabel,
-                                    repHistory,
-                                    new WorkoutSessionStore.SessionSaveCallback() {
-                                        @Override
-                                        public void onSaved(int sessionId) {
-                                            if (!isAdded()) {
-                                                return;
-                                            }
-                                            getParentFragmentManager().beginTransaction()
-                                                    .replace(R.id.main_content,
-                                                            SessionSummaryFragment.newInstance(sessionId))
-                                                    .addToBackStack(null)
-                                                    .commitAllowingStateLoss();
-                                        }
-
-                                        @Override
-                                        public void onError(Throwable error) {
-                                            mSessionSaveRequested = false;
-                                            error.printStackTrace();
-                                        }
-                                    }
-                            );
-                        }
-
-                        private String runtimeLabelFromChar(char runtimeChar) {
-                            switch (runtimeChar) {
-                                case 'C':
-                                    return "CPU";
-                                case 'G':
-                                    return "GPU";
-                                case 'D':
-                                    return "DSP";
-                                default:
-                                    return "NPU";
-                            }
-                        }
 
                     // Update form status view
                     if (mFormStatusView != null) {
@@ -1237,6 +1261,71 @@ public class CameraFragment extends Fragment
 
         }
 
+    }
+
+    private void persistSessionIfNeeded() {
+        if (mSessionSaveRequested || getContext() == null) {
+            return;
+        }
+
+        if (getActivity() != null && getActivity().isChangingConfigurations()) {
+            return;
+        }
+
+        final long startTimestamp = mSessionStartTimestamp > 0L
+                ? mSessionStartTimestamp
+                : System.currentTimeMillis();
+        final long endTimestamp = System.currentTimeMillis();
+        final ArrayList<RepRecord> repHistory = mRepCounter != null
+                ? new ArrayList<>(mRepCounter.getRepHistory())
+                : new ArrayList<>();
+        final String exerciseType = (mActiveExercise == ExerciseType.REST
+                ? mTrackedExercise
+                : mActiveExercise).getDisplayName();
+        final String runtimeLabel = runtimeLabelFromChar(runtime_var);
+
+        mSessionSaveRequested = true;
+
+        WorkoutSessionStore.saveSessionAsync(
+                getContext(),
+                startTimestamp,
+                endTimestamp,
+                exerciseType,
+                runtimeLabel,
+                repHistory,
+                new WorkoutSessionStore.SessionSaveCallback() {
+                    @Override
+                    public void onSaved(int sessionId) {
+                        if (!isAdded()) {
+                            return;
+                        }
+                        getParentFragmentManager().beginTransaction()
+                                .replace(R.id.main_content,
+                                        SessionSummaryFragment.Companion.newInstance(sessionId))
+                                .addToBackStack(null)
+                                .commitAllowingStateLoss();
+                    }
+
+                    @Override
+                    public void onError(Throwable error) {
+                        mSessionSaveRequested = false;
+                        error.printStackTrace();
+                    }
+                }
+        );
+    }
+
+    private String runtimeLabelFromChar(char runtimeChar) {
+        switch (runtimeChar) {
+            case 'C':
+                return "CPU";
+            case 'G':
+                return "GPU";
+            case 'D':
+                return "DSP";
+            default:
+                return "NPU";
+        }
     }
 
     /**

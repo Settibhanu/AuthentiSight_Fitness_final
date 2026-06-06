@@ -5,6 +5,8 @@
 
 package com.qc.posedetectionYoloNAS
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -61,6 +63,15 @@ class ExerciseSelectorFragment : BottomSheetDialogFragment() {
         }
 
         return root
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.navigationBarColor = Color.parseColor("#0F1117")
+        dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        view?.parent?.let { parent ->
+            (parent as? View)?.setBackgroundColor(Color.parseColor("#0F1117"))
+        }
     }
 
     // ---- Inner adapter ---------------------------------------------------

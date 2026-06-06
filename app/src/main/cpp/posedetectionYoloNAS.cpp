@@ -281,18 +281,27 @@ Java_com_qc_posedetectionYoloNAS_SNPEHelper_inferSNPEWithResult(
             env->SetObjectArrayElement(jposecoords, z, singleperson);
         }
 
-        // Build flat keypoints array from person 0 for classifier + angle computation
+        // Build flat keypoints array from person 0 for angle computation and a
+        // normalized copy for the exercise classifier input contract.
         float kp34[34] = {0.0f};
+        float kp34Classifier[34] = {0.0f};
+        const float invWidth = actual_width > 0 ? 1.0f / static_cast<float>(actual_width) : 1.0f;
+        const float invHeight = actual_height > 0 ? 1.0f / static_cast<float>(actual_height) : 1.0f;
         for (int i = 0; i < 17; i++) {
             kp34[i * 2]     = multiperscoords[0][i][0];
             kp34[i * 2 + 1] = multiperscoords[0][i][1];
+            kp34Classifier[i * 2]     = kp34[i * 2] * invWidth;
+            kp34Classifier[i * 2 + 1] = kp34[i * 2 + 1] * invHeight;
         }
 
         // Determine exercise class
         int exerciseClass = g_activeExerciseClass;
         if (exerciseClass < 0) {
             // Auto-detect via classifier
-            exerciseClass = runClassifier(kp34);
+            exerciseClass = runClassifier(kp34Classifier);
+        }
+        if (exerciseClass < EXERCISE_REST || exerciseClass > EXERCISE_JUMPING_JACKS) {
+            exerciseClass = EXERCISE_REST;
         }
 
         // Compute angle + form violations

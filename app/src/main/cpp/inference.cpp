@@ -677,6 +677,9 @@ int runClassifier(const float* keypoints17x2)
     for (int i = 0; i < numFloats; i++) {
         inBuf[i] = keypoints17x2[i];
     }
+    for (int i = numFloats; i < (int)inBuf.size(); i++) {
+        inBuf[i] = 0.0f;
+    }
 
     bool ok = snpe_classifier->execute(inputMap_classifier, outputMap_classifier);
     if (!ok) {
@@ -697,6 +700,10 @@ int runClassifier(const float* keypoints17x2)
             bestScore = outBuf[i];
             bestClass = i;
         }
+    }
+    if (bestScore <= 0.6f) {
+        LOGI("Classifier low confidence: class=%d score=%.3f", bestClass, bestScore);
+        return EXERCISE_REST;
     }
     LOGI("Classifier result: class=%d score=%.3f", bestClass, bestScore);
     return bestClass;
